@@ -1,4 +1,6 @@
-# Budget · Expenditure · Asset Accounting System
+# Arca
+
+> *라틴어로 '금고·국고'. 자산과 현금 보관의 원조.*
 
 카카오뱅크 회계자금개발팀 채용공고([#251496](https://recruit.kakaobank.com/jobs/251496))의 업무 영역(예산 / 집행 / 유형·무형 자산 관리)을 참고해 설계한 **금융회계 도메인 학습용 사이드 프로젝트**입니다.
 
@@ -69,7 +71,7 @@
 ## 📂 프로젝트 구조 (예정)
 
 ```
-budget-asset-accounting/
+arca/
 ├── backend/                    # Spring Boot 애플리케이션
 │   ├── src/main/java/com/finacc/
 │   │   ├── budget/             # 예산 도메인
