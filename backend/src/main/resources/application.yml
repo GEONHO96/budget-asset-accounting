@@ -28,7 +28,8 @@ spring:
     locations: classpath:db/migration
 
 server:
-  port: 8080
+  # 로컬에 DevBlog 등 다른 Spring Boot 앱이 8080을 쓰는 경우가 흔해서 9090으로 분리
+  port: 9090
 
 management:
   endpoints:
