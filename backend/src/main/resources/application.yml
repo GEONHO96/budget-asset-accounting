@@ -1,0 +1,43 @@
+# =============================================================================
+# Arca backend — 공통 설정
+# 프로파일 분리:
+#   application-local.yml  (H2 in-memory, 개발 기본값)
+#   application-prod.yml   (Oracle XE, docker-compose 기반)
+#
+# 실행:
+#   기본: ./gradlew bootRun               → local 프로파일
+#   prod: ./gradlew bootRun --args='--spring.profiles.active=prod'
+# =============================================================================
+
+spring:
+  profiles:
+    active: local
+  application:
+    name: arca-backend
+  jpa:
+    properties:
+      hibernate:
+        format_sql: true
+        # 엔티티-스키마 불일치를 빨리 발견하기 위해 DDL 자동 생성 끔 (Flyway가 SSoT)
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  level:
+    com.arca: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE

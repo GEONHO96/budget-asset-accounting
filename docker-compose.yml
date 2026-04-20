@@ -1,0 +1,29 @@
+# =============================================================================
+# Arca — 로컬 인프라
+# 개발 단계(local 프로파일)는 H2 in-memory라 이 compose는 선택 사항.
+# prod 프로파일로 Oracle 연동을 검증할 때 기동:
+#   docker compose up -d oracle-xe
+#
+# 최초 부팅은 10~15분 소요 (이미지 크기 ~2GB). 기동 완료 후 SID: XEPDB1 접속.
+# =============================================================================
+
+services:
+  oracle-xe:
+    image: container-registry.oracle.com/database/express:21.3.0-xe
+    container_name: arca-oracle-xe
+    restart: unless-stopped
+    ports:
+      - "1521:1521"
+    environment:
+      ORACLE_PWD: ${ORACLE_PWD:-changeme_local}
+      ORACLE_CHARACTERSET: AL32UTF8
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "/opt/oracle/checkDBStatus.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 20
+
+volumes:
+  oracle-data:
