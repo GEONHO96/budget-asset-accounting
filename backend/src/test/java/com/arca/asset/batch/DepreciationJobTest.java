@@ -52,6 +52,12 @@ class DepreciationJobTest {
     @Autowired private DepartmentRepository departmentRepository;
     @Autowired private DepreciationEntryRepository depreciationEntryRepository;
     @Autowired private VoucherRepository voucherRepository;
+    @Autowired private org.springframework.batch.core.Job monthlyDepreciationJob;
+
+    @org.junit.jupiter.api.BeforeEach
+    void setUpJob() {
+        jobLauncherTestUtils.setJob(monthlyDepreciationJob);  // 컨텍스트에 Job이 여러 개이므로 명시
+    }
 
     private static final int FISCAL_YEAR = 2026;
     private static final int PERIOD_MONTH = 11;  // 다른 테스트가 안 쓰는 기간 (오염 방지)

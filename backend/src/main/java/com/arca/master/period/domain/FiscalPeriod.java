@@ -51,4 +51,26 @@ public class FiscalPeriod extends BaseEntity {
     public boolean isLocked() {
         return status == PeriodStatus.LOCKED;
     }
+
+    public boolean isClosed() {
+        return status == PeriodStatus.CLOSED;
+    }
+
+    /** 월마감 전이. OPEN에서만 가능. */
+    public void close() {
+        if (status != PeriodStatus.OPEN) {
+            throw new IllegalStateException("OPEN 상태 기간만 마감할 수 있습니다. 현재: " + status);
+        }
+        this.status = PeriodStatus.CLOSED;
+        this.closedAt = LocalDateTime.now();
+    }
+
+    /** 연결산 후 최종 락. CLOSED에서만 가능. */
+    public void lock() {
+        if (status != PeriodStatus.CLOSED) {
+            throw new IllegalStateException("CLOSED 상태 기간만 락할 수 있습니다. 현재: " + status);
+        }
+        this.status = PeriodStatus.LOCKED;
+        this.lockedAt = LocalDateTime.now();
+    }
 }

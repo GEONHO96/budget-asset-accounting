@@ -148,8 +148,9 @@ public class Voucher extends BaseEntity {
         if (status != VoucherStatus.DRAFT) {
             throw new IllegalStateException("DRAFT 상태에서만 전기 가능합니다. 현재: " + status);
         }
-        if (period.isLocked()) {
-            throw new IllegalStateException("LOCKED 기간에는 전기할 수 없습니다: " + period.getId());
+        if (!period.isOpen()) {
+            throw new IllegalStateException(
+                    "OPEN 상태 기간에만 전기 가능합니다. 현재 기간 상태: " + period.getStatus());
         }
         validateBalanced();
         this.status = VoucherStatus.POSTED;
