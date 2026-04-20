@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# 동일 브랜치에 연속 push 되면 진행 중인 구 워크플로우는 취소 — CI 비용 절감
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ===========================================================================
+  # 백엔드: Gradle 빌드 + 통합 테스트 (H2, Flyway, Spring Batch 포함)
+  # ===========================================================================
+  backend:
+    name: Backend (Gradle + JUnit)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Gradle 캐시 설정 + wrapper 검증
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Gradle wrapper 실행 권한 부여
+        run: chmod +x gradlew
+
+      - name: 빌드 + 테스트 (51 tests)
+        run: ./gradlew build --no-daemon --stacktrace
+
+      - name: 테스트 리포트 업로드 (실패 시에도)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-results
+          path: backend/build/reports/tests/test
+          retention-days: 7
+
+  # ===========================================================================
+  # 프론트엔드: TypeScript 타입체크 + Vite 프로덕션 빌드
+  # ===========================================================================
+  frontend:
+    name: Frontend (Vue 3 + TS)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: 의존성 설치 (lockfile 엄격)
+        run: npm ci
+
+      - name: 타입체크 + 프로덕션 빌드
+        run: npm run build
+
+      - name: 빌드 산출물 업로드
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          retention-days: 7
