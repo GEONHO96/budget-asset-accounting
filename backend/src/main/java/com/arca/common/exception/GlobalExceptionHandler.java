@@ -38,6 +38,16 @@ public class GlobalExceptionHandler {
         return ResponseEntity.ok(ApiResponse.fail(ErrorCode.INVALID_REQUEST.getCode(), e.getMessage()));
     }
 
+    /**
+     * 도메인 엔티티의 상태 전이 위반 등은 IllegalStateException으로 던져진다.
+     * 서비스 레이어에서 BusinessException으로 래핑되지 않은 채 올라온 경우를 방어.
+     */
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<ApiResponse<Void>> handleIllegalState(IllegalStateException e) {
+        log.warn("IllegalStateException: {}", e.getMessage());
+        return ResponseEntity.ok(ApiResponse.fail(ErrorCode.INVALID_REQUEST.getCode(), e.getMessage()));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleUnexpected(Exception e) {
         log.error("Unexpected error", e);

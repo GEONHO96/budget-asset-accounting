@@ -87,4 +87,38 @@ public class Budget extends BaseEntity {
         if (adjustedAmountMinor == 0L) return 0.0;
         return (double) executedAmountMinor / adjustedAmountMinor;
     }
+
+    /**
+     * 지출결의서 승인 시 예산을 선점한다.
+     * <p>동시 기안으로 인한 예산 초과 집행을 막기 위해,
+     * 승인 단계에서 전기(POST) 이전에 잔액에서 미리 차감해 둔다.
+     *
+     * @throws IllegalStateException status가 CONFIRMED가 아니면
+     * @throws IllegalArgumentException 잔액이 부족하면
+     */
+    public void commit(long amountMinor) {
+        if (status != BudgetStatus.CONFIRMED) {
+            throw new IllegalStateException("CONFIRMED 상태의 예산만 선점 가능합니다: " + status);
+        }
+        if (amountMinor <= 0L) {
+            throw new IllegalArgumentException("선점 금액은 양수여야 합니다.");
+        }
+        if (availableAmountMinor() < amountMinor) {
+            throw new IllegalArgumentException(
+                    "예산 잔액(%d)이 요청 금액(%d)보다 적습니다.".formatted(availableAmountMinor(), amountMinor));
+        }
+        this.committedAmountMinor += amountMinor;
+    }
+
+    /** 지출결의서 취소·반려 시 선점을 해제한다. */
+    public void releaseCommit(long amountMinor) {
+        if (amountMinor <= 0L) {
+            throw new IllegalArgumentException("해제 금액은 양수여야 합니다.");
+        }
+        if (committedAmountMinor < amountMinor) {
+            throw new IllegalArgumentException(
+                    "선점 금액(%d)이 해제 요청 금액(%d)보다 적습니다.".formatted(committedAmountMinor, amountMinor));
+        }
+        this.committedAmountMinor -= amountMinor;
+    }
 }
