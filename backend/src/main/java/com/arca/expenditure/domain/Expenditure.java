@@ -164,6 +164,20 @@ public class Expenditure extends BaseEntity {
         this.status = ExpenditureStatus.CANCELED;
     }
 
+    /**
+     * 전표 전기 완료. APPROVED → EXECUTED 로 전이하며 생성된 전표 id를 연결.
+     */
+    public void markExecuted(Long voucherId) {
+        if (status != ExpenditureStatus.APPROVED) {
+            throw new IllegalStateException("APPROVED 상태에서만 전기 가능합니다. 현재: " + status);
+        }
+        if (voucherId == null) {
+            throw new IllegalArgumentException("voucherId is required");
+        }
+        this.status = ExpenditureStatus.EXECUTED;
+        this.postedVoucherId = voucherId;
+    }
+
     // -------------------------------------------------------------------------
     // Query helpers
     // -------------------------------------------------------------------------

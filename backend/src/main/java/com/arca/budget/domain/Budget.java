@@ -121,4 +121,35 @@ public class Budget extends BaseEntity {
         }
         this.committedAmountMinor -= amountMinor;
     }
+
+    /**
+     * 전표 전기(POST) 시 선점을 집행으로 승격한다.
+     * committed에서 차감하고 executed에 가산 — 총 사용량은 변함 없음.
+     */
+    public void execute(long amountMinor) {
+        if (amountMinor <= 0L) {
+            throw new IllegalArgumentException("집행 금액은 양수여야 합니다.");
+        }
+        if (committedAmountMinor < amountMinor) {
+            throw new IllegalArgumentException(
+                    "선점 금액(%d)이 집행 요청 금액(%d)보다 적습니다.".formatted(committedAmountMinor, amountMinor));
+        }
+        this.committedAmountMinor -= amountMinor;
+        this.executedAmountMinor += amountMinor;
+    }
+
+    /**
+     * 전표 역분개 시 집행액을 해제한다. executed 차감만 할 뿐 committed로 되돌리지 않음
+     * (역분개 시점에는 이미 결재·선점 단계가 지나간 상태이므로 '처음부터 없던 일'로 처리).
+     */
+    public void reverseExecute(long amountMinor) {
+        if (amountMinor <= 0L) {
+            throw new IllegalArgumentException("역분개 금액은 양수여야 합니다.");
+        }
+        if (executedAmountMinor < amountMinor) {
+            throw new IllegalArgumentException(
+                    "집행 금액(%d)이 역분개 요청 금액(%d)보다 적습니다.".formatted(executedAmountMinor, amountMinor));
+        }
+        this.executedAmountMinor -= amountMinor;
+    }
 }

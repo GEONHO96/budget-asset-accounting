@@ -6,6 +6,9 @@ import com.arca.expenditure.dto.ApprovalRequest;
 import com.arca.expenditure.dto.ExpenditureCreateRequest;
 import com.arca.expenditure.dto.ExpenditureResponse;
 import com.arca.expenditure.service.ExpenditureService;
+import com.arca.voucher.dto.PostExpenditureRequest;
+import com.arca.voucher.dto.VoucherResponse;
+import com.arca.voucher.service.VoucherService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -18,6 +21,7 @@ import java.util.List;
 public class ExpenditureController {
 
     private final ExpenditureService expenditureService;
+    private final VoucherService voucherService;
 
     /** 기안 (DRAFT 생성). */
     @PostMapping
@@ -49,6 +53,16 @@ public class ExpenditureController {
     @PostMapping("/{id}/cancel")
     public ApiResponse<ExpenditureResponse> cancel(@PathVariable Long id) {
         return ApiResponse.ok(expenditureService.cancel(id));
+    }
+
+    /**
+     * 전기 (APPROVED → EXECUTED). 전표가 자동 생성되고, 예산 committed → executed 이동.
+     * 응답은 생성된 전표(차변 합=대변 합)와 라인 전체.
+     */
+    @PostMapping("/{id}/post")
+    public ApiResponse<VoucherResponse> post(@PathVariable Long id,
+                                              @Valid @RequestBody PostExpenditureRequest req) {
+        return ApiResponse.ok(voucherService.postExpenditure(id, req.postedById()));
     }
 
     @GetMapping("/{id}")
