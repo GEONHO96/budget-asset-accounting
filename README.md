@@ -1,5 +1,7 @@
 # Arca
 
+[![CI](https://github.com/GEONHO96/arca/actions/workflows/ci.yml/badge.svg)](https://github.com/GEONHO96/arca/actions/workflows/ci.yml)
+
 > *라틴어로 '금고·국고'. 자산과 현금 보관의 원조.*
 
 카카오뱅크 회계자금개발팀 채용공고([#251496](https://recruit.kakaobank.com/jobs/251496))의 업무 영역(예산 / 집행 / 유형·무형 자산 관리)을 참고해 설계한 **금융회계 도메인 포트폴리오 프로젝트**입니다.
@@ -302,7 +304,7 @@ POST /api/batch/closing?fiscalYear=2026&periodMonth=04
 - [x] **M7** — 월마감 배치 + 시산표 스냅샷 (tasklet)
 - [x] **M8** — JWT 인증 + Spring Security
 - [x] **M9** — Vue 3 + TypeScript 프론트엔드 (로그인·대시보드·예산·지출결의·시산표)
-- [ ] **M10** — GitHub Actions CI
+- [x] **M10** — GitHub Actions CI (backend 빌드·테스트 + frontend 타입체크·빌드)
 - [ ] **M11** — 연결산 (OPEN → CLOSED → LOCKED)
 
 ---
