@@ -14,7 +14,7 @@ import java.util.Optional;
 @Configuration
 public class AuditorConfig {
 
-    static final Long SYSTEM_USER_ID = 0L;
+    public static final Long SYSTEM_USER_ID = 0L;
 
     @Bean
     public AuditorAware<Long> auditorProvider() {

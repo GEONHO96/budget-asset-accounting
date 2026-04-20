@@ -26,6 +26,13 @@ spring:
     enabled: true
     baseline-on-migrate: true
     locations: classpath:db/migration
+  batch:
+    # 배포 시 자동 실행 금지 — REST 트리거(/api/batch/...)로 수동 실행
+    job:
+      enabled: false
+    # H2/Oracle 공통: Flyway가 아니라 Spring Batch가 자체 테이블 부트스트랩
+    jdbc:
+      initialize-schema: always
 
 server:
   # 로컬에 DevBlog 등 다른 Spring Boot 앱이 8080을 쓰는 경우가 흔해서 9090으로 분리
