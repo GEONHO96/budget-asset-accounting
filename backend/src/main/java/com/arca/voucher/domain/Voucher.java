@@ -158,6 +158,28 @@ public class Voucher extends BaseEntity {
         this.postedBy = postedBy;
     }
 
+    /**
+     * 연결산 전용 전기. 월마감이 완료된 CLOSED 기간에 대해 수익·비용 상쇄와
+     * 이익잉여금 대체 분개를 남긴다. {@link #post} 와 달리 OPEN 체크를 우회하되,
+     * source_type = CLOSING 인 경우로만 제한하여 오남용을 방지.
+     */
+    public void postAsClosing(User postedBy) {
+        if (status != VoucherStatus.DRAFT) {
+            throw new IllegalStateException("DRAFT 상태에서만 전기 가능합니다. 현재: " + status);
+        }
+        if (sourceType != VoucherSourceType.CLOSING) {
+            throw new IllegalStateException(
+                    "postAsClosing 은 sourceType=CLOSING 전표에만 사용 가능합니다: " + sourceType);
+        }
+        if (period.isLocked()) {
+            throw new IllegalStateException("LOCKED 기간에는 결산 전표 전기도 불가합니다.");
+        }
+        validateBalanced();
+        this.status = VoucherStatus.POSTED;
+        this.postedAt = LocalDateTime.now();
+        this.postedBy = postedBy;
+    }
+
     public void markReversedBy(Voucher counter) {
         if (status != VoucherStatus.POSTED) {
             throw new IllegalStateException("POSTED 전표만 역분개 가능합니다. 현재: " + status);

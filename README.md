@@ -150,7 +150,7 @@ cd backend
 ./gradlew test
 ```
 
-현재 상태: **51개 테스트 전부 green** (인증 포함)
+현재 상태: **53개 테스트 전부 green** (인증·연결산 포함)
 
 ### 프론트엔드 실행
 
@@ -216,6 +216,7 @@ npm run dev
 |---|---|---|
 | `POST` | `/api/batch/depreciation?fiscalYear=&periodMonth=` | 월 감가상각 Job 실행 (chunk) |
 | `POST` | `/api/batch/closing?fiscalYear=&periodMonth=` | 월마감 Job 실행 (tasklet) |
+| `POST` | `/api/batch/year-closing?fiscalYear=` | 연결산 Job 실행 (tasklet) |
 
 ### 시산표 (M7)
 | 메서드 | 경로 | 설명 |
@@ -305,7 +306,7 @@ POST /api/batch/closing?fiscalYear=2026&periodMonth=04
 - [x] **M8** — JWT 인증 + Spring Security
 - [x] **M9** — Vue 3 + TypeScript 프론트엔드 (로그인·대시보드·예산·지출결의·시산표)
 - [x] **M10** — GitHub Actions CI (backend 빌드·테스트 + frontend 타입체크·빌드)
-- [ ] **M11** — 연결산 (OPEN → CLOSED → LOCKED)
+- [x] **M11** — 연결산 (수익·비용 상쇄 + 이익잉여금 대체 + 모든 월 LOCKED)
 
 ---
 

@@ -31,4 +31,24 @@ public interface TrialBalanceSnapshotRepository extends JpaRepository<TrialBalan
                                                               Long periodId) {
         return findPriorSnapshots(accountId, departmentId, periodId).stream().findFirst();
     }
+
+    /**
+     * 연결산용 — 해당 연도 모든 월 스냅샷 중 특정 account_type 필터 적용 후
+     * account_id 별 debit/credit 합. 수익(REVENUE) / 비용(EXPENSE) 을 뽑아
+     * 당기순손익을 계산하는 데 사용.
+     */
+    @Query("""
+            SELECT new com.arca.closing.repository.TrialBalanceSnapshotRepository$AccountTypeSum(
+                s.account.id,
+                COALESCE(SUM(s.debitSumMinor), 0L),
+                COALESCE(SUM(s.creditSumMinor), 0L))
+             FROM TrialBalanceSnapshot s
+            WHERE s.period.fiscalYear = :fiscalYear
+              AND s.account.accountType = :accountType
+            GROUP BY s.account.id
+            """)
+    List<AccountTypeSum> sumByAccountForYearAndType(Integer fiscalYear,
+                                                     com.arca.master.account.domain.AccountType accountType);
+
+    record AccountTypeSum(Long accountId, Long debitSum, Long creditSum) {}
 }
