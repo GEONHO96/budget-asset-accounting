@@ -148,7 +148,19 @@ cd backend
 ./gradlew test
 ```
 
-현재 상태: **44개 테스트 전부 green**
+현재 상태: **51개 테스트 전부 green** (인증 포함)
+
+### 프론트엔드 실행
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+- 개발 서버: http://localhost:5174 (5173 은 충돌 방지를 위해 회피)
+- `/api` 요청은 Vite proxy 가 백엔드 9090 으로 전달하므로 CORS 설정 불필요
+- 기본 로그인: V2 시드의 `admin@arca.local` / `password1!`
 
 ---
 
@@ -288,8 +300,8 @@ POST /api/batch/closing?fiscalYear=2026&periodMonth=04
 - [x] **M5** — 전표 복식부기 · 자동 전기 · 역분개
 - [x] **M6** — 자산 관리 + Spring Batch 월 감가상각 (chunk)
 - [x] **M7** — 월마감 배치 + 시산표 스냅샷 (tasklet)
-- [ ] **M8** — JWT 인증 + Spring Security
-- [ ] **M9** — Vue 3 + TypeScript 프론트엔드
+- [x] **M8** — JWT 인증 + Spring Security
+- [x] **M9** — Vue 3 + TypeScript 프론트엔드 (로그인·대시보드·예산·지출결의·시산표)
 - [ ] **M10** — GitHub Actions CI
 - [ ] **M11** — 연결산 (OPEN → CLOSED → LOCKED)
 
