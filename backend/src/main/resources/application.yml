@@ -44,6 +44,14 @@ management:
       exposure:
         include: health,info
 
+# JWT — HS256. Base64-encoded 32+ byte secret.
+# 운영에선 ARCA_JWT_SECRET 환경 변수로 덮어씌워야 함.
+arca:
+  jwt:
+    secret: ${ARCA_JWT_SECRET:ZGV2LW9ubHktc2VjcmV0LWtleS1wbGVhc2UtcmVwbGFjZS1pbi1wcm9kLTEyMzQ1Njc4OTA=}
+    expiration-millis: 3600000  # 1h
+    issuer: arca-backend
+
 logging:
   level:
     com.arca: DEBUG
