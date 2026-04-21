@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
 import { expenditureApi } from '@/api/expenditure'
 import { useAuthStore } from '@/stores/auth'
 import { formatMoney } from '@/utils/money'
@@ -48,6 +49,7 @@ watch(statusFilter, load)
           <option value="">전체</option>
           <option v-for="s in statuses" :key="s" :value="s">{{ s }}</option>
         </select>
+        <RouterLink to="/expenditures/new" class="btn-primary">+ 새 기안</RouterLink>
       </div>
     </header>
 
@@ -89,4 +91,12 @@ watch(statusFilter, load)
 <style scoped>
 h1 { margin: 0; }
 .small { font-size: 12px; }
+.btn-primary {
+  padding: 8px 14px;
+  background: var(--color-primary);
+  color: white;
+  border-radius: var(--radius);
+  font-size: 14px;
+}
+.btn-primary:hover { background: var(--color-primary-hover); text-decoration: none; }
 </style>

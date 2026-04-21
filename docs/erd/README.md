@@ -520,13 +520,59 @@ JobFlow:
 | 전기 | Posting | 전표를 원장에 확정 반영하는 행위 |
 | 마감 | Closing | 해당 기간의 거래를 더 이상 받지 않고 확정 |
 | 시산표 일치 | Trial Balance Balanced | 전체 차변 합 = 전체 대변 합. 회계의 핵심 검증 |
+| 월마감 | Period Close | 월별 전표를 확정하고 기간 상태를 CLOSED 로 전이 |
+| 연결산 | Year-end Closing | 수익·비용을 상쇄하고 당기순손익을 이익잉여금으로 대체, 모든 월을 LOCKED |
+| 이익잉여금 | Retained Earnings | 누적 순손익. 자본 계정(대변 정상) |
+| 당기순손익 | Net Income (Loss) | 당해 연도 총수익 − 총비용 |
 
 ---
 
-## 다음 단계 (M2 — 백엔드 스캐폴딩)
+## 12. 구현 현황 — 마이그레이션 & 실제 코드 반영
 
-- [ ] `backend/` 디렉터리에 Spring Boot 프로젝트 초기화 (Gradle)
-- [ ] 위 ERD 기반 JPA 엔티티 작성 (공통 마스터부터)
-- [ ] Flyway 마이그레이션 `V1__init_schema.sql`
-- [ ] H2 개발 프로파일 + Oracle XE Docker 프로덕션 프로파일
-- [ ] 공통 응답 규약(`ApiResponse<T>`) 및 에러 핸들러
+ERD 설계는 M1 시점 문서지만 이후 구현하면서 Flyway 마이그레이션으로 시드·보정이
+추가됐다. 현재 레포 기준:
+
+| 버전 | 내용 |
+|---|---|
+| V1 | 17개 테이블 전부 생성 + 제약조건 |
+| V2 | 부서·계정·회계기간·사용자 시드 (2026년 12개월) |
+| V3 | 자산분류 4종 시드 + 유형자산처분이익 계정 |
+| V4 | H2 IDENTITY 카운터를 시드값 뒤로 RESTART (CI 재현 이슈 대응) |
+| V5 | 이익잉여금 계정(320000) 시드 — 연결산 분개용 |
+
+### 12.1 `vouchers.source_type` 실제 분포
+M5~M11 을 구현하면서 각 값이 실제로 어떤 코드 경로에서 생성되는지:
+
+| source_type | 생성 주체 | 비고 |
+|---|---|---|
+| `EXPENDITURE` | `VoucherService.postExpenditure` | 결의서 전기 |
+| `DEPRECIATION` | `DepreciationWriter` (Spring Batch chunk) | 월 상각 |
+| `DISPOSAL` | `AssetService.dispose` | 자산 처분 |
+| `MANUAL` | `VoucherService.createManual` | 회계 담당 수기 |
+| `CLOSING` | `YearClosingService.closeYear` | 연결산 (이익잉여금 대체) |
+| `BUDGET_TRANSFER` | 미구현 (예산 부서간 이동 설계만) | |
+
+### 12.2 상태 머신 최종 모습
+- `FiscalPeriod.status`: `OPEN → CLOSED (월마감 배치) → LOCKED (연결산 배치)`
+- `Voucher.status`: `DRAFT → POSTED → REVERSED (역분개 당한 경우)`
+- `Expenditure.status`: `DRAFT → PENDING → APPROVED → EXECUTED / CANCELED`,
+  `PENDING → REJECTED`, `DRAFT → CANCELED`
+- `Asset.status`: `ACTIVE → FULLY_DEPRECIATED / DISPOSED / IMPAIRED`
+- `Budget.status`: `DRAFT → CONFIRMED → FROZEN`
+
+### 12.3 Voucher.post() 변형
+원래 `post()` 하나만 있었지만, 연결산 전표는 월이 이미 CLOSED 인 상태에서 12월 말일자로
+찍혀야 하는 특수 케이스라 `postAsClosing()` 을 추가. `sourceType=CLOSING` 에서만
+OPEN 체크를 우회하고, LOCKED 는 여전히 거부 — 구조적으로 오남용 차단.
+
+---
+
+## 다음 단계 (M2 — 백엔드 스캐폴딩) — *완료*
+
+- [x] `backend/` 디렉터리에 Spring Boot 프로젝트 초기화 (Gradle)
+- [x] 위 ERD 기반 JPA 엔티티 작성 (공통 마스터부터)
+- [x] Flyway 마이그레이션 `V1__init_schema.sql`
+- [x] H2 개발 프로파일 + Oracle XE Docker 프로덕션 프로파일
+- [x] 공통 응답 규약(`ApiResponse<T>`) 및 에러 핸들러
+
+> 이후 모든 마일스톤은 최상위 [../../README.md](../../README.md) 의 로드맵 참조.

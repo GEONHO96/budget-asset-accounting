@@ -29,6 +29,11 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/views/ExpenditureListView.vue'),
       },
       {
+        path: 'expenditures/new',
+        name: 'expenditure-new',
+        component: () => import('@/views/ExpenditureDraftView.vue'),
+      },
+      {
         path: 'trial-balances',
         name: 'trial-balances',
         component: () => import('@/views/TrialBalanceView.vue'),
