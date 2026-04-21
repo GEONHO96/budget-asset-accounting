@@ -1,0 +1,19 @@
+{
+  "stylesheet": ["portfolio.css"],
+  "pdf_options": {
+    "format": "A4",
+    "margin": {
+      "top": "22mm",
+      "right": "18mm",
+      "bottom": "20mm",
+      "left": "18mm"
+    },
+    "printBackground": true,
+    "displayHeaderFooter": true,
+    "headerTemplate": "<div></div>",
+    "footerTemplate": "<div style=\"font-size:8pt;color:#8a94a8;width:100%;text-align:center;font-family:'Malgun Gothic',sans-serif;\">Arca · 금융회계 포트폴리오 · <span class=\"pageNumber\"></span> / <span class=\"totalPages\"></span></div>"
+  },
+  "launch_options": {
+    "args": ["--no-sandbox"]
+  }
+}

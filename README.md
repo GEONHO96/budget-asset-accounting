@@ -312,6 +312,8 @@ POST /api/batch/closing?fiscalYear=2026&periodMonth=04
 
 ## 📚 추가 문서
 
+- **[docs/portfolio/PORTFOLIO.pdf](docs/portfolio/PORTFOLIO.pdf)** — 30페이지 기술 케이스 스터디 PDF (제출용)
+- [docs/portfolio/PORTFOLIO.md](docs/portfolio/PORTFOLIO.md) — 위 PDF 의 Markdown 원본
 - [docs/erd/README.md](docs/erd/README.md) — 17 테이블 ERD, 설계 원칙, 시나리오별 데이터 흐름, 회계 용어 사전
 
 ---

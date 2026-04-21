@@ -1,0 +1,199 @@
+@page {
+  size: A4;
+  margin: 24mm 20mm 22mm 20mm;
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font-size: 9pt;
+    color: #8a94a8;
+  }
+}
+
+body {
+  font-family: "Malgun Gothic", "맑은 고딕", -apple-system, BlinkMacSystemFont,
+    "Pretendard", "Apple SD Gothic Neo", sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.55;
+  color: #1d2433;
+  background: white;
+  max-width: 210mm;
+  margin: 0 auto;
+  padding: 20mm;
+}
+
+/* 제목 계층 */
+h1 {
+  font-size: 28pt;
+  font-weight: 800;
+  color: #11263b;
+  margin: 0 0 4pt 0;
+  letter-spacing: -0.3px;
+}
+h2 {
+  font-size: 15pt;
+  font-weight: 700;
+  color: #11263b;
+  margin: 20pt 0 8pt 0;
+  padding-top: 8pt;
+  border-top: 2px solid #11263b;
+}
+h3 {
+  font-size: 12pt;
+  font-weight: 700;
+  color: #2b6fb5;
+  margin: 16pt 0 6pt 0;
+}
+h4 {
+  font-size: 10.5pt;
+  font-weight: 700;
+  margin: 12pt 0 4pt 0;
+  color: #11263b;
+}
+
+/* 커버 */
+body > h1:first-child {
+  border: none;
+  padding-top: 48pt;
+  font-size: 36pt;
+}
+body > h1:first-child + h2 {
+  border: none;
+  font-size: 16pt;
+  color: #5b6478;
+  font-weight: 500;
+  padding: 0;
+  margin-top: 4pt;
+}
+body > h1:first-child + h2 + p {
+  font-size: 11pt;
+  color: #5b6478;
+  margin-top: 12pt;
+  padding-bottom: 32pt;
+  border-bottom: 1px solid #e4e6ea;
+}
+
+/* 커버 메타 */
+.cover-meta {
+  font-size: 10pt;
+  line-height: 1.9;
+  color: #1d2433;
+  padding: 16pt 0;
+}
+.cover-meta strong {
+  color: #11263b;
+  font-weight: 700;
+}
+
+/* 페이지 브레이크 */
+.page-break {
+  page-break-before: always;
+}
+
+/* 문단 */
+p {
+  margin: 6pt 0;
+  text-align: justify;
+}
+
+/* 강조 인용 */
+blockquote {
+  margin: 10pt 0;
+  padding: 8pt 14pt;
+  border-left: 3px solid #2b6fb5;
+  background: #f0f5fb;
+  color: #11263b;
+  font-style: normal;
+  font-size: 10.5pt;
+}
+blockquote p { margin: 2pt 0; }
+
+/* 코드 */
+code {
+  font-family: "Consolas", "JetBrains Mono", Menlo, monospace;
+  font-size: 9pt;
+  background: #f0f2f5;
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: #11263b;
+}
+
+pre {
+  font-family: "Consolas", "JetBrains Mono", Menlo, monospace;
+  font-size: 8.8pt;
+  line-height: 1.45;
+  background: #11263b;
+  color: #e4e6ea;
+  padding: 10pt 12pt;
+  border-radius: 4px;
+  overflow-x: auto;
+  page-break-inside: avoid;
+  margin: 8pt 0;
+}
+pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+/* 테이블 */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8pt 0;
+  font-size: 9.5pt;
+  page-break-inside: avoid;
+}
+thead {
+  background: #11263b;
+  color: white;
+}
+th, td {
+  text-align: left;
+  padding: 6pt 8pt;
+  border-bottom: 1px solid #e4e6ea;
+  vertical-align: top;
+}
+th {
+  font-weight: 700;
+  color: white;
+}
+tbody tr:nth-child(even) { background: #f7f8fa; }
+tbody tr:last-child td { border-bottom: none; }
+
+/* 리스트 */
+ul, ol {
+  padding-left: 20pt;
+  margin: 6pt 0;
+}
+li { margin: 2pt 0; }
+
+/* 링크 */
+a {
+  color: #2b6fb5;
+  text-decoration: none;
+}
+a:hover { text-decoration: underline; }
+
+/* 수평선 */
+hr {
+  border: none;
+  border-top: 1px solid #e4e6ea;
+  margin: 16pt 0;
+}
+
+/* 푸터 태그 */
+.footer-tag {
+  text-align: center;
+  font-size: 9pt;
+  color: #8a94a8;
+  margin-top: 24pt;
+  padding-top: 12pt;
+  border-top: 1px solid #e4e6ea;
+}
+
+/* 인쇄 최적화 */
+@media print {
+  body { padding: 0; }
+  h1, h2, h3 { page-break-after: avoid; }
+  pre, table, blockquote { page-break-inside: avoid; }
+}
