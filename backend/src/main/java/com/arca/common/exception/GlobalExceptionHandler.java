@@ -3,6 +3,8 @@ package com.arca.common.exception;
 import com.arca.common.response.ApiResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -46,6 +48,18 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleIllegalState(IllegalStateException e) {
         log.warn("IllegalStateException: {}", e.getMessage());
         return ResponseEntity.ok(ApiResponse.fail(ErrorCode.INVALID_REQUEST.getCode(), e.getMessage()));
+    }
+
+    /**
+     * @PreAuthorize 등 메서드 레벨 보안이 거부한 경우. Spring Security 의
+     * AuthenticationEntryPoint / AccessDeniedHandler 는 서블릿 필터 단에서만 동작하므로,
+     * method-security 예외는 여기서 공통 응답 포맷으로 변환.
+     */
+    @ExceptionHandler({AccessDeniedException.class, AuthorizationDeniedException.class})
+    public ResponseEntity<ApiResponse<Void>> handleAccessDenied(RuntimeException e) {
+        log.warn("AccessDenied: {}", e.getMessage());
+        return ResponseEntity.ok(ApiResponse.fail(
+                ErrorCode.FORBIDDEN.getCode(), ErrorCode.FORBIDDEN.getMessage()));
     }
 
     @ExceptionHandler(Exception.class)
