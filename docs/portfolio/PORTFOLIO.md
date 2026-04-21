@@ -196,15 +196,77 @@
 
 ### 3.3 7가지 핵심 원칙
 
-**원칙 1. 금액은 `BIGINT`(원 단위 정수)로 저장**
+<div class="principles">
+
+<div class="principle">
+<div class="principle-num">01</div>
+<div class="principle-body">
+<div class="principle-title">금액은 <code>BIGINT</code>(원 단위 정수)로 저장</div>
+<p><code>DECIMAL</code>/<code>NUMBER</code>는 DB·언어·드라이버마다 반올림 규칙이 미묘하게 달라 <strong>1원 차이</strong>가 발생할 수 있다. 정수는 그런 문제가 없다. 원화 전용이므로 minor unit = 1원.</p>
+</div>
+</div>
+
+<div class="principle">
+<div class="principle-num">02</div>
+<div class="principle-body">
+<div class="principle-title">복식부기를 스키마로 강제</div>
+<p>라인 단위 <code>debit XOR credit</code> CHECK, 전표 단위 <code>total_debit = total_credit</code> CHECK. 애플리케이션 버그가 있어도 DB가 <strong>마지막 방어선</strong>이 된다.</p>
+</div>
+</div>
+
+<div class="principle">
+<div class="principle-num">03</div>
+<div class="principle-body">
+<div class="principle-title">하드 삭제 금지 — 역분개로만 취소</div>
+<p>잘못된 전표는 <strong>반대 분개</strong> 전표를 만들어 상쇄. 원본은 <code>REVERSED</code>, 역분개 전표는 <code>POSTED</code>. 양방향 링크로 감사추적.</p>
+</div>
+</div>
+
+<div class="principle">
+<div class="principle-num">04</div>
+<div class="principle-body">
+<div class="principle-title">회계기간 잠금 <code>OPEN → CLOSED → LOCKED</code></div>
+<p>CLOSED 는 월마감 배치 완료, LOCKED 는 연결산 완료. 엔티티 레벨에서 거부: <code>Voucher.post()</code> 가 <code>if (!period.isOpen()) throw</code>.</p>
+</div>
+</div>
+
+<div class="principle">
+<div class="principle-num">05</div>
+<div class="principle-body">
+<div class="principle-title">감사 컬럼 4종 공통</div>
+<p><code>created_at / by · updated_at / by</code> 를 <code>BaseEntity</code> 로 모든 테이블에 자동 주입. <code>AuditorAware</code> 는 SecurityContext → SYSTEM(0L) 순 fallback.</p>
+</div>
+</div>
+
+<div class="principle">
+<div class="principle-num">06</div>
+<div class="principle-body">
+<div class="principle-title">Surrogate PK + Business Key 병행</div>
+<p>PK 는 <code>BIGINT IDENTITY</code>, 업무용 고유키는 <code>code</code> 컬럼 + <code>UNIQUE</code>. 코드 체계가 리팩터링되어도 FK 가 무너지지 않음.</p>
+</div>
+</div>
+
+<div class="principle">
+<div class="principle-num">07</div>
+<div class="principle-body">
+<div class="principle-title"><code>status</code> ENUM 만으로 soft delete</div>
+<p><code>is_deleted BOOLEAN</code> 이중 상태를 두지 않음 — 반드시 틀어진다. 상태는 <code>status ENUM</code> 하나로 수렴, 필터링은 뷰·쿼리로 캡슐화.</p>
+</div>
+</div>
+
+</div>
+
+<div class="page-break"></div>
+
+### 3.4 스키마 코드 레퍼런스
+
+**금액 저장**
 
 ```sql
 amount_minor  BIGINT  NOT NULL
 ```
 
-`DECIMAL`/`NUMBER`는 DB·언어·드라이버마다 반올림 규칙이 미묘하게 달라 1원 차이가 발생할 수 있다. 정수는 그런 문제가 없다. 원화 전용이므로 minor unit = 1원. 외화 확장 시에만 `currency_code + scale`을 추가하면 된다.
-
-**원칙 2. 복식부기를 스키마로 강제**
+**복식부기 CHECK 제약 (V1 마이그레이션)**
 
 ```sql
 -- voucher_lines: 한 라인은 차변 XOR 대변
@@ -219,22 +281,7 @@ CONSTRAINT ck_vch_balanced CHECK (
 )
 ```
 
-애플리케이션 버그가 있어도 DB가 마지막 방어선이 된다.
-
-**원칙 3. 하드 삭제 금지 — 역분개로만 취소**
-
-- `vouchers.status ∈ {DRAFT, POSTED, REVERSED}`
-- 잘못된 전표는 **반대 분개** 전표를 만들어 상쇄. 원본은 `REVERSED`, 역분개 전표는 `POSTED`
-- 양방향 링크: `original.reversed_by_voucher_id`, `counter.reverses_voucher_id`
-
-**원칙 4. 회계기간 잠금**
-
-- `fiscal_periods.status ∈ {OPEN, CLOSED, LOCKED}`
-- `CLOSED` → 월마감 배치가 실행된 상태. 추가 전표 거부
-- `LOCKED` → 연결산 배치 완료. 어떠한 변경도 불가
-- 엔티티 레벨에서 거부: `Voucher.post()` 내부에서 `if (!period.isOpen()) throw ...`
-
-**원칙 5. 감사 컬럼 4종 공통**
+**감사 컬럼 BaseEntity**
 
 ```java
 @MappedSuperclass
@@ -246,19 +293,6 @@ public abstract class BaseEntity {
     @LastModifiedBy   Long updatedBy;
 }
 ```
-
-모든 테이블이 상속. `AuditorAware`는 SecurityContext → SYSTEM 순으로 주체를 결정.
-
-**원칙 6. Surrogate PK + Business Key 병행**
-
-- PK는 `BIGINT IDENTITY` (대리키)
-- 업무용 고유키는 `code` 컬럼 + `UNIQUE` 제약 — 예: `accounts.code = '511101'`
-- 코드 체계가 리팩터링되어도 외래키가 무너지지 않음
-
-**원칙 7. `status` ENUM만으로 soft delete**
-
-- `is_deleted BOOLEAN` 이중 상태 안 둠 — 반드시 틀어진다
-- 상태는 `status ENUM` 하나로 수렴. 필터링은 뷰나 쿼리로 캡슐화
 
 <div class="page-break"></div>
 
@@ -788,6 +822,11 @@ jobs:
 
 ## 10. 실전 트러블슈팅 — CI가 잡아낸 버그들
 
+<div class="callout danger">
+<div class="callout-title">Incident #1 · Flyway + H2 IDENTITY</div>
+<p><strong>로컬 58 tests green · CI AuthControllerTest 3건 실패.</strong> 환경 독립적인 카운터 관리의 중요성을 학습.</p>
+</div>
+
 ### 10.1 H2 IDENTITY 카운터 드리프트 (V4 마이그레이션 탄생)
 
 **증상**: 로컬에서는 58 tests 모두 통과. CI 에 올리자 `AuthControllerTest` 3건이 PK 충돌로 실패.
@@ -812,9 +851,17 @@ ALTER TABLE asset_categories  ALTER COLUMN id RESTART WITH 100;
 
 환경 독립적으로 고쳤고, CI 가 즉시 초록불로 전환됨.
 
-**교훈**: "로컬에서 괜찮아 보인 것" 의 CI 검증 가치. 이게 CI 의 교과서적 역할.
+<div class="callout success">
+<div class="callout-title">교훈</div>
+<p>"로컬에서 괜찮아 보인 것" 의 CI 검증 가치. 이게 CI 의 <strong>교과서적 역할</strong>. 빌드 자동화는 부수 효과일 뿐, 진짜는 <strong>환경 독립적 버그 발견</strong>.</p>
+</div>
 
 ### 10.2 `ClosingResult` 직렬화 실패
+
+<div class="callout">
+<div class="callout-title">Incident #2 · Spring Batch ExecutionContext</div>
+<p>커스텀 record 를 ExecutionContext 에 put → DB 직렬화에서 NotSerializableException. 프레임워크 제약을 코드 구조로 회피.</p>
+</div>
 
 **증상**: 월마감 Job 실행 후 Step이 `ExitStatus.FAILED`.
 
@@ -837,6 +884,11 @@ execCtx.putInt("closing.snapshotCount", result.snapshotCount());
 
 ### 10.3 `LazyInitializationException` + `@Transactional` 테스트
 
+<div class="callout">
+<div class="callout-title">Incident #3 · Hibernate 세션 라이프사이클</div>
+<p><code>open-in-view: false</code> 정책을 유지하면서도 DTO 변환 시점만 세션 내로 맞춰 lazy 문제 해결.</p>
+</div>
+
 **증상**: 배치 테스트에서 `voucher.getLines().size()` 접근 시 `LazyInitializationException`. `open-in-view: false` 정책이라 세션이 이미 닫힘.
 
 **해결**: DTO 변환을 서비스 레이어 `@Transactional(readOnly=true)` 안에서 수행. 컨트롤러는 DTO 만 반환. Open-in-view 를 끈 채로 lazy 문제 해결.
@@ -852,6 +904,11 @@ public TrialBalanceSummaryResponse findSummary(int year, int month) {
 
 ### 10.4 Rollback 가시성 — 테스트가 너무 구현 상세를 본 사례
 
+<div class="callout">
+<div class="callout-title">Incident #4 · Hibernate 1차 캐시</div>
+<p>rollback-only 마크 후에도 메모리 상태는 유지되므로 같은 트랜잭션 내 조회는 오염된 값을 본다. 테스트 관점을 '외부 관찰 가능한 불변조건'으로 이동.</p>
+</div>
+
 **증상**: `approve_insufficientBudget_fails` 테스트에서 기대했던 Expenditure 상태(`PENDING`)가 아닌 `APPROVED` 로 보임.
 
 **원인**: 서비스 메서드가 `e.approve()` 로 in-memory 상태를 바꾼 뒤 `budget.commit()` 에서 예외. 트랜잭션은 rollback-only 로 마킹되지만 Hibernate 1차 캐시는 여전히 in-memory 엔티티를 들고 있음. 같은 트랜잭션 내 GET 은 캐시된 값을 반환.
@@ -863,6 +920,13 @@ public TrialBalanceSummaryResponse findSummary(int year, int month) {
 <div class="page-break"></div>
 
 ## 11. 회고 — 배운 점과 남은 과제
+
+<div class="callout success">
+<div class="callout-title">핵심 교훈 3가지</div>
+<p>① <strong>도메인 이해가 코드보다 먼저</strong> — ERD 에 박은 제약이 이후 모든 코드를 지킨다.<br/>
+② <strong>상태 머신이 도메인의 뼈대</strong> — 엔티티가 전이 검증을 소유하면 서비스는 얇아진다.<br/>
+③ <strong>CI 의 진짜 가치는 환경 독립 버그 발견</strong> — 로컬 초록불은 충분한 검증이 아니다.</p>
+</div>
 
 ### 11.1 도메인 이해가 코드보다 먼저다
 
