@@ -1,24 +1,26 @@
-# Arca
+<div class="cover">
 
-## 금융회계 도메인 포트폴리오 · 기술 케이스 스터디
+<div class="cover-eyebrow">금융회계 도메인 포트폴리오 · Technical Case Study</div>
 
-**카카오뱅크 회계자금개발팀 채용공고([#251496](https://recruit.kakaobank.com/jobs/251496)) 참고 설계**
+<h1 class="cover-title">Arca</h1>
 
----
+<div class="cover-rule"></div>
 
-<div class="cover-meta">
-
-**GitHub** — [github.com/GEONHO96/arca](https://github.com/GEONHO96/arca)
-
-**CI 상태** — main 브랜치 초록불 (Backend 58 tests · Frontend 타입체크·빌드)
-
-**기술 스택** — Java 21 · Spring Boot 3.3 · Spring Batch · Spring Security (JWT) · Vue 3 · TypeScript · GitHub Actions
-
-**작성일** — 2026-04
-
+<div class="cover-subtitle">
+예산 · 집행 · 전표 · 감가상각 · 월마감 · 연결산까지<br/>
+금융회계 전 주기를 <strong>1원 오차 없이</strong> 구현한 사이드 프로젝트
 </div>
 
-<div class="page-break"></div>
+<div class="cover-ref">카카오뱅크 회계자금개발팀 채용공고 <strong>#251496</strong> 참고 설계</div>
+
+<div class="cover-meta">
+<div class="meta-row"><span class="meta-label">GitHub</span><span class="meta-value">github.com/GEONHO96/arca</span></div>
+<div class="meta-row"><span class="meta-label">CI 상태</span><span class="meta-value">main 브랜치 초록불 · Backend 58 tests · Frontend 타입체크·빌드</span></div>
+<div class="meta-row"><span class="meta-label">Stack</span><span class="meta-value">Java 21 · Spring Boot 3.3 · Spring Batch · Spring Security (JWT) · Vue 3 · TypeScript · GitHub Actions</span></div>
+<div class="meta-row"><span class="meta-label">작성</span><span class="meta-value">2026-04</span></div>
+</div>
+
+</div>
 
 ## 목차
 
@@ -54,15 +56,45 @@
 
 ### 1.2 한눈에 보는 지표
 
-| 항목 | 수치 |
-|---|---|
-| 커밋 | 19개 (깔끔한 도메인 중심 히스토리) |
-| 백엔드 테스트 | **58개 / 모두 통과** |
-| 도메인 | 6개 (`budget · expenditure · voucher · asset · closing · auth`) |
-| Spring Batch Job | **3개** — 감가상각(chunk) · 월마감(tasklet) · 연결산(tasklet) |
-| ERD 테이블 | 17개 |
-| Flyway 마이그레이션 | V1~V5 |
-| 프론트엔드 화면 | 6개 (로그인·대시보드·예산·지출결의 목록·기안·시산표) |
+<div class="kpi-grid">
+
+<div class="kpi-card highlight">
+<div class="label">Backend Tests</div>
+<div class="value">58 / 58</div>
+<div class="note">모두 통과 · CI 초록불</div>
+</div>
+
+<div class="kpi-card">
+<div class="label">Spring Batch Jobs</div>
+<div class="value">3</div>
+<div class="note">chunk 1 · tasklet 2</div>
+</div>
+
+<div class="kpi-card">
+<div class="label">ERD Tables</div>
+<div class="value">17</div>
+<div class="note">Flyway V1~V5</div>
+</div>
+
+<div class="kpi-card">
+<div class="label">Commits</div>
+<div class="value">19</div>
+<div class="note">도메인 중심 히스토리</div>
+</div>
+
+<div class="kpi-card">
+<div class="label">Domains</div>
+<div class="value">6</div>
+<div class="note">budget · expenditure · voucher · asset · closing · auth</div>
+</div>
+
+<div class="kpi-card">
+<div class="label">Frontend Views</div>
+<div class="value">6</div>
+<div class="note">Vue 3 + TypeScript</div>
+</div>
+
+</div>
 
 ### 1.3 채용공고 요구사항 매칭
 
@@ -76,6 +108,14 @@
 | 도메인 지식을 빠르게 학습 | 예산·집행·자산·**월마감·연결산**까지 구현 |
 | Vue.js · TypeScript | Vue 3 + TS + Pinia + Vue Router + axios 인터셉터 |
 | Git · CI/CD | 19 커밋 · GitHub Actions 파이프라인 초록불 |
+
+<div class="callout">
+<div class="callout-title">핵심 설계 철학</div>
+
+**"1원의 오차도 허용하지 않는다"** — 이 한 줄이 모든 기술적 선택을 관통한다.
+금액은 `BIGINT` 정수로만 저장, 복식부기 `SUM(debit)=SUM(credit)`을 DB CHECK 제약으로 스키마에 박고, 감사추적을 위해 하드 삭제 금지(역분개로 대체), 기간 잠금(`OPEN→CLOSED→LOCKED`) 전이를 엔티티가 소유.
+
+</div>
 
 ### 1.4 핵심 설계 철학
 

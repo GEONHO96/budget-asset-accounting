@@ -1,199 +1,549 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* ===========================================================================
+   컬러 팔레트 — 모던 네이비·앰버 시스템
+   =========================================================================== */
+:root {
+  --navy-900: #0b1221;
+  --navy-800: #0f1b2e;
+  --navy-700: #18253b;
+  --navy-600: #22334d;
+  --navy-500: #334968;
+
+  --blue-600: #2563eb;
+  --blue-500: #3b82f6;
+  --blue-100: #dbeafe;
+
+  --amber-500: #f59e0b;
+  --amber-400: #fbbf24;
+  --amber-100: #fef3c7;
+
+  --emerald-600: #059669;
+  --emerald-100: #d1fae5;
+
+  --rose-600: #e11d48;
+  --rose-100: #ffe4e6;
+
+  --slate-900: #0f172a;
+  --slate-700: #334155;
+  --slate-600: #475569;
+  --slate-500: #64748b;
+  --slate-400: #94a3b8;
+  --slate-300: #cbd5e1;
+  --slate-200: #e2e8f0;
+  --slate-100: #f1f5f9;
+  --slate-50:  #f8fafc;
+}
+
+/* ===========================================================================
+   @page — 여백 & 푸터
+   =========================================================================== */
 @page {
   size: A4;
-  margin: 24mm 20mm 22mm 20mm;
-  @bottom-center {
-    content: counter(page) " / " counter(pages);
-    font-size: 9pt;
-    color: #8a94a8;
-  }
+  margin: 22mm 20mm;
 }
+@page :first {
+  margin: 0;
+}
+
+/* ===========================================================================
+   바탕 타이포 — Inter(영문) + Noto Sans KR(한글) 이중 스택
+   =========================================================================== */
+* { box-sizing: border-box; }
 
 body {
-  font-family: "Malgun Gothic", "맑은 고딕", -apple-system, BlinkMacSystemFont,
-    "Pretendard", "Apple SD Gothic Neo", sans-serif;
+  font-family: 'Inter', 'Noto Sans KR', 'Malgun Gothic', 'Pretendard', sans-serif;
   font-size: 10.5pt;
-  line-height: 1.55;
-  color: #1d2433;
+  line-height: 1.65;
+  color: var(--slate-900);
   background: white;
-  max-width: 210mm;
-  margin: 0 auto;
-  padding: 20mm;
+  margin: 0;
+  padding: 0;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* 제목 계층 */
-h1 {
+p { margin: 6pt 0; }
+a { color: var(--blue-600); text-decoration: none; font-weight: 500; }
+a:hover { text-decoration: underline; }
+strong, b { font-weight: 700; color: var(--slate-900); }
+
+/* ===========================================================================
+   커버 페이지 — 풀블리드 다크
+   =========================================================================== */
+.cover {
+  position: relative;
+  width: 210mm;
+  height: 297mm;
+  margin: 0;
+  padding: 30mm 24mm;
+  background: linear-gradient(155deg, #0b1221 0%, #15263f 55%, #1f3560 100%);
+  color: white;
+  page-break-after: always;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+/* 은은한 앰버 악센트 원 — 우측 상단 */
+.cover::before {
+  content: '';
+  position: absolute;
+  top: -80mm;
+  right: -80mm;
+  width: 220mm;
+  height: 220mm;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.22) 0%, transparent 60%);
+  pointer-events: none;
+}
+/* 은은한 블루 악센트 원 — 좌측 하단 */
+.cover::after {
+  content: '';
+  position: absolute;
+  bottom: -100mm;
+  left: -60mm;
+  width: 240mm;
+  height: 240mm;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.18) 0%, transparent 55%);
+  pointer-events: none;
+}
+
+.cover > * { position: relative; z-index: 1; }
+
+.cover-eyebrow {
+  font-size: 10pt;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--amber-400);
+  margin-bottom: 28mm;
+}
+
+.cover-title {
+  font-family: 'Inter', 'Noto Sans KR', sans-serif;
+  font-size: 108pt;
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+  color: white;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.cover-rule {
+  width: 72pt;
+  height: 4pt;
+  background: var(--amber-500);
+  margin: 14mm 0 10mm 0;
+  border-radius: 2pt;
+}
+
+.cover-subtitle {
+  font-size: 16pt;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  max-width: 150mm;
+  margin-bottom: auto;
+}
+.cover-subtitle strong {
+  color: var(--amber-400);
+  font-weight: 700;
+}
+
+.cover-ref {
+  font-size: 10.5pt;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 12mm;
+  padding-top: 10mm;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.cover-ref strong {
+  color: var(--amber-400);
+  font-weight: 600;
+}
+
+.cover-meta {
+  font-size: 9.5pt;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.85);
+}
+.cover-meta .meta-row {
+  display: flex;
+  align-items: baseline;
+  gap: 14pt;
+  padding: 3pt 0;
+}
+.cover-meta .meta-label {
+  flex: 0 0 62pt;
+  font-size: 8.5pt;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--amber-400);
+}
+.cover-meta .meta-value {
+  flex: 1;
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 400;
+}
+
+/* 페이지 브레이크 유틸 */
+.page-break { page-break-before: always; }
+
+/* ===========================================================================
+   본문 (커버 이후) — 바디 여백 + 섹션 레이아웃
+   =========================================================================== */
+body > *:not(h1:first-child):not(h1:first-child + h2):not(h1:first-child + h2 + p):not(.cover-meta) {
+  max-width: 170mm;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* 본문 안의 hr 간격 */
+hr {
+  border: none;
+  border-top: 1px solid var(--slate-200);
+  margin: 20pt 0;
+}
+
+/* ===========================================================================
+   헤딩 — 섹션 번호 시각화
+   =========================================================================== */
+
+/* 목차 h2 */
+body > h2:first-of-type {
   font-size: 28pt;
   font-weight: 800;
-  color: #11263b;
-  margin: 0 0 4pt 0;
-  letter-spacing: -0.3px;
-}
-h2 {
-  font-size: 15pt;
-  font-weight: 700;
-  color: #11263b;
-  margin: 20pt 0 8pt 0;
-  padding-top: 8pt;
-  border-top: 2px solid #11263b;
-}
-h3 {
-  font-size: 12pt;
-  font-weight: 700;
-  color: #2b6fb5;
-  margin: 16pt 0 6pt 0;
-}
-h4 {
-  font-size: 10.5pt;
-  font-weight: 700;
-  margin: 12pt 0 4pt 0;
-  color: #11263b;
-}
-
-/* 커버 */
-body > h1:first-child {
-  border: none;
-  padding-top: 48pt;
-  font-size: 36pt;
-}
-body > h1:first-child + h2 {
-  border: none;
-  font-size: 16pt;
-  color: #5b6478;
-  font-weight: 500;
+  color: var(--navy-900);
+  letter-spacing: -0.025em;
+  margin-top: 8mm;
   padding: 0;
-  margin-top: 4pt;
-}
-body > h1:first-child + h2 + p {
-  font-size: 11pt;
-  color: #5b6478;
-  margin-top: 12pt;
-  padding-bottom: 32pt;
-  border-bottom: 1px solid #e4e6ea;
+  border: none;
 }
 
-/* 커버 메타 */
-.cover-meta {
-  font-size: 10pt;
-  line-height: 1.9;
-  color: #1d2433;
-  padding: 16pt 0;
+/* 섹션 h2 — 번호 앞에 큰 마커 */
+h2 {
+  font-size: 24pt;
+  font-weight: 800;
+  color: var(--navy-900);
+  letter-spacing: -0.025em;
+  margin: 28pt 0 12pt 0;
+  padding-top: 20pt;
+  border-top: 3px solid var(--navy-900);
+  page-break-after: avoid;
+  line-height: 1.2;
 }
-.cover-meta strong {
-  color: #11263b;
+
+h3 {
+  font-size: 14pt;
   font-weight: 700;
+  color: var(--navy-800);
+  margin: 20pt 0 8pt 0;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  page-break-after: avoid;
 }
 
-/* 페이지 브레이크 */
-.page-break {
-  page-break-before: always;
+h3::before {
+  content: '';
+  display: inline-block;
+  width: 4pt;
+  height: 14pt;
+  background: var(--amber-500);
+  margin-right: 10pt;
+  vertical-align: -2pt;
+  border-radius: 2pt;
 }
 
-/* 문단 */
-p {
-  margin: 6pt 0;
-  text-align: justify;
+h4 {
+  font-size: 11pt;
+  font-weight: 700;
+  color: var(--navy-700);
+  margin: 14pt 0 4pt 0;
+  letter-spacing: -0.01em;
+  page-break-after: avoid;
 }
 
-/* 강조 인용 */
+/* ===========================================================================
+   블록 인용구 — 풀퀘트 스타일
+   =========================================================================== */
 blockquote {
-  margin: 10pt 0;
-  padding: 8pt 14pt;
-  border-left: 3px solid #2b6fb5;
-  background: #f0f5fb;
-  color: #11263b;
-  font-style: normal;
-  font-size: 10.5pt;
+  margin: 14pt 0;
+  padding: 14pt 18pt 14pt 22pt;
+  background: linear-gradient(90deg, var(--blue-100) 0%, transparent 100%);
+  border-left: 4px solid var(--blue-600);
+  border-radius: 0 6pt 6pt 0;
+  color: var(--navy-800);
+  font-size: 11pt;
+  font-weight: 500;
+  line-height: 1.55;
+  page-break-inside: avoid;
 }
-blockquote p { margin: 2pt 0; }
+blockquote p {
+  margin: 0;
+  font-style: normal;
+}
+blockquote p + p { margin-top: 6pt; }
 
-/* 코드 */
+/* ===========================================================================
+   코드 — 인라인 & 블록
+   =========================================================================== */
 code {
-  font-family: "Consolas", "JetBrains Mono", Menlo, monospace;
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
   font-size: 9pt;
-  background: #f0f2f5;
-  padding: 1px 5px;
-  border-radius: 3px;
-  color: #11263b;
+  background: var(--slate-100);
+  color: var(--navy-800);
+  padding: 1.5pt 5pt;
+  border-radius: 3pt;
+  font-weight: 500;
+  letter-spacing: -0.01em;
 }
 
 pre {
-  font-family: "Consolas", "JetBrains Mono", Menlo, monospace;
-  font-size: 8.8pt;
-  line-height: 1.45;
-  background: #11263b;
-  color: #e4e6ea;
-  padding: 10pt 12pt;
-  border-radius: 4px;
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  font-size: 8.5pt;
+  line-height: 1.55;
+  background: var(--navy-900);
+  color: #e2e8f0;
+  padding: 14pt 16pt;
+  border-radius: 6pt;
+  margin: 10pt 0;
   overflow-x: auto;
   page-break-inside: avoid;
-  margin: 8pt 0;
+  border-left: 3px solid var(--amber-500);
+  position: relative;
 }
 pre code {
   background: transparent;
   padding: 0;
   color: inherit;
   font-size: inherit;
+  font-weight: 400;
 }
 
-/* 테이블 */
+/* 코드 내부 주석 강조 (휴리스틱 — // 뒤) */
+pre code { white-space: pre; }
+
+/* ===========================================================================
+   테이블 — 스트라이프 + 정렬된 디자인
+   =========================================================================== */
 table {
   width: 100%;
   border-collapse: collapse;
-  margin: 8pt 0;
+  margin: 10pt 0;
   font-size: 9.5pt;
   page-break-inside: avoid;
+  border-radius: 6pt;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--slate-200);
 }
 thead {
-  background: #11263b;
+  background: var(--navy-900);
   color: white;
 }
-th, td {
+thead th {
+  font-weight: 600;
+  color: var(--amber-400);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 8.5pt;
+  padding: 8pt 10pt;
   text-align: left;
-  padding: 6pt 8pt;
-  border-bottom: 1px solid #e4e6ea;
+  border: none;
+}
+tbody td {
+  padding: 7pt 10pt;
+  border-bottom: 1px solid var(--slate-200);
   vertical-align: top;
 }
-th {
-  font-weight: 700;
-  color: white;
-}
-tbody tr:nth-child(even) { background: #f7f8fa; }
+tbody tr:nth-child(odd) { background: var(--slate-50); }
 tbody tr:last-child td { border-bottom: none; }
+tbody td strong { color: var(--navy-900); }
 
-/* 리스트 */
-ul, ol {
-  padding-left: 20pt;
-  margin: 6pt 0;
-}
-li { margin: 2pt 0; }
+/* ===========================================================================
+   리스트
+   =========================================================================== */
+ul, ol { padding-left: 22pt; margin: 6pt 0; }
+li { margin: 3pt 0; }
+ul li::marker { color: var(--amber-500); }
+ol li::marker { color: var(--blue-600); font-weight: 700; }
 
-/* 링크 */
-a {
-  color: #2b6fb5;
-  text-decoration: none;
-}
-a:hover { text-decoration: underline; }
-
-/* 수평선 */
-hr {
-  border: none;
-  border-top: 1px solid #e4e6ea;
+/* ===========================================================================
+   목차 전용 스타일 — 굵은 번호
+   =========================================================================== */
+body > h2:first-of-type + ol {
+  counter-reset: toc;
+  list-style: none;
+  padding: 0;
   margin: 16pt 0;
 }
+body > h2:first-of-type + ol li {
+  counter-increment: toc;
+  padding: 10pt 14pt;
+  margin-bottom: 4pt;
+  background: var(--slate-50);
+  border-radius: 6pt;
+  font-size: 10.5pt;
+  position: relative;
+  padding-left: 48pt;
+  font-weight: 500;
+  page-break-inside: avoid;
+}
+body > h2:first-of-type + ol li::before {
+  content: counter(toc, decimal-leading-zero);
+  position: absolute;
+  left: 14pt;
+  top: 10pt;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12pt;
+  font-weight: 700;
+  color: var(--amber-500);
+  letter-spacing: -0.02em;
+}
+body > h2:first-of-type + ol li a { color: var(--navy-800); }
+body > h2:first-of-type + ol li a:hover { color: var(--blue-600); }
 
-/* 푸터 태그 */
+/* ===========================================================================
+   인쇄 최적화
+   =========================================================================== */
+@media print {
+  body { padding: 0; }
+  h1, h2, h3, h4 { page-break-after: avoid; }
+  pre, table, blockquote { page-break-inside: avoid; }
+  p, li { orphans: 3; widows: 3; }
+}
+
+/* ===========================================================================
+   섹션 구분자 (커스텀 — Markdown에 inline HTML 로 사용)
+   =========================================================================== */
+.section-intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 200mm;
+  padding: 24mm 0;
+  page-break-before: always;
+  page-break-after: always;
+}
+.section-intro .number {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 80pt;
+  font-weight: 800;
+  color: var(--amber-500);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  margin-bottom: 12pt;
+}
+.section-intro .title {
+  font-size: 32pt;
+  font-weight: 800;
+  color: var(--navy-900);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-bottom: 14pt;
+}
+.section-intro .subtitle {
+  font-size: 13pt;
+  color: var(--slate-600);
+  font-weight: 400;
+  max-width: 130mm;
+  line-height: 1.55;
+}
+
+/* KPI 카드 그리드 */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10pt;
+  margin: 12pt 0;
+}
+.kpi-card {
+  background: var(--slate-50);
+  border: 1px solid var(--slate-200);
+  border-radius: 8pt;
+  padding: 14pt 16pt;
+  page-break-inside: avoid;
+}
+.kpi-card .label {
+  font-size: 9pt;
+  color: var(--slate-500);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  margin-bottom: 4pt;
+}
+.kpi-card .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 22pt;
+  font-weight: 800;
+  color: var(--navy-900);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-bottom: 4pt;
+}
+.kpi-card .note {
+  font-size: 8.5pt;
+  color: var(--slate-500);
+  font-weight: 400;
+}
+.kpi-card.highlight {
+  background: var(--navy-900);
+  border-color: var(--navy-900);
+}
+.kpi-card.highlight .label { color: var(--amber-400); }
+.kpi-card.highlight .value { color: white; }
+.kpi-card.highlight .note { color: rgba(255,255,255,0.6); }
+
+/* 콜아웃 박스 */
+.callout {
+  margin: 14pt 0;
+  padding: 14pt 18pt;
+  border-radius: 8pt;
+  background: var(--amber-100);
+  border-left: 4px solid var(--amber-500);
+  page-break-inside: avoid;
+}
+.callout .callout-title {
+  font-size: 9pt;
+  font-weight: 700;
+  color: var(--amber-500);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 6pt;
+}
+.callout p { margin: 0; color: var(--navy-800); }
+
+.callout.success { background: var(--emerald-100); border-left-color: var(--emerald-600); }
+.callout.success .callout-title { color: var(--emerald-600); }
+
+.callout.danger { background: var(--rose-100); border-left-color: var(--rose-600); }
+.callout.danger .callout-title { color: var(--rose-600); }
+
+/* 태그 */
+.tag {
+  display: inline-block;
+  padding: 2pt 8pt;
+  font-size: 8.5pt;
+  font-weight: 600;
+  border-radius: 4pt;
+  letter-spacing: 0.03em;
+}
+.tag.blue { background: var(--blue-100); color: var(--blue-600); }
+.tag.amber { background: var(--amber-100); color: var(--amber-500); }
+.tag.green { background: var(--emerald-100); color: var(--emerald-600); }
+
+/* 푸터 브랜드 */
 .footer-tag {
   text-align: center;
   font-size: 9pt;
-  color: #8a94a8;
-  margin-top: 24pt;
-  padding-top: 12pt;
-  border-top: 1px solid #e4e6ea;
+  color: var(--slate-500);
+  margin-top: 32pt;
+  padding: 16pt;
+  background: var(--slate-50);
+  border-radius: 8pt;
+  font-weight: 500;
 }
-
-/* 인쇄 최적화 */
-@media print {
-  body { padding: 0; }
-  h1, h2, h3 { page-break-after: avoid; }
-  pre, table, blockquote { page-break-inside: avoid; }
-}
+.footer-tag a { color: var(--navy-800); font-weight: 600; }
